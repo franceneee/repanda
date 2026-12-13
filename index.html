@@ -1,0 +1,656 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#205c37" />
+    <meta
+      name="description"
+      content="Your private, offline gym and running journal."
+    />
+    <link rel="apple-touch-icon" href="./icon-192.png" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" href="./icon-192.png" type="image/png" />
+    <link rel="stylesheet" href="./styles.css" />
+    <title>Repanda · Workout journal</title>
+  </head>
+  <body>
+    <div class="shell">
+      <header>
+        <a class="brand" href="#workout"
+          >Repanda <span aria-hidden="true">🐼</span></a
+        >
+      </header>
+      <main id="app"></main>
+      <nav aria-label="Main navigation">
+        <a href="#workout" data-tab="workout"
+          ><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M3 8v8m4-11v14m10-14v14m4-11v8M7 12h10" /></svg
+          >Workout</a
+        ><a href="#history" data-tab="history"
+          ><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <rect x="4" y="5" width="16" height="16" rx="2" />
+            <path d="M8 3v4m8-4v4M4 10h16m-11 5h2" /></svg
+          >History</a
+        ><a href="#progress" data-tab="progress"
+          ><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M5 20v-5m7 5V9m7 11V3" /></svg
+          >Progress</a
+        ><a href="#backup" data-tab="backup"
+          ><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <ellipse cx="12" cy="5" rx="8" ry="3" />
+            <path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0" /></svg
+          >Backup</a
+        >
+      </nav>
+    </div>
+    <dialog id="dialog"></dialog>
+    <div id="toast" role="status" aria-live="polite"></div>
+    <!-- Inert HTML templates. JavaScript fills numbered slots with escaped data or other templates. -->
+    <script type="text/html" id="ui-helpers-view-1">
+      <label class="field"
+        >{{0}}<input name="{{1}}" type="{{2}}" value="{{3}}" {{4}}
+      /></label>
+    </script>
+    <script type="text/html" id="ui-helpers-view-2">
+      <div class="empty">
+        <div class="empty-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" focusable="false">
+            <path
+              d="M12 5c-3-2-6-2-10-1v15c4-1 7-1 10 1 3-2 6-2 10-1V4c-4-1-7-1-10 1Z"
+            />
+            <path d="M12 5v15M5 8h4M5 12h4M15 8h4M15 12h4" />
+          </svg>
+        </div>
+        <h2>{{0}}</h2>
+        <p>{{1}}</p>
+      </div>
+    </script>
+    <script type="text/html" id="ui-backup-backupView-1">
+      <h1>Keep your journal</h1>
+      <button class="btn outline" data-action="manage-categories">
+        Manage exercise categories
+      </button>
+      <p>Your workouts live in this browser on this device.</p>
+      <section class="backup-block">
+        <h2>Make a backup</h2>
+        <p>
+          Download a JSON file containing your workouts and any unfinished
+          session.
+        </p>
+        <button class="btn" data-action="export">Download backup</button>
+      </section>
+      <section class="backup-block">
+        <h2>Restore a backup</h2>
+        <p>
+          Add workouts from a Repanda backup. Existing workouts with the same ID
+          are kept. Your current unfinished session takes priority.
+        </p>
+        <label class="btn outline file-label"
+          >Choose backup file<input
+            id="import-file"
+            type="file"
+            accept=".json,application/json"
+            hidden
+        /></label>
+      </section>
+      <section class="backup-block">
+        <h2>Yours, offline</h2>
+        <p>
+          No account, tracking, or cloud database. Clearing browser data or
+          changing devices won’t carry your workouts over, so keep an occasional
+          backup.
+        </p>
+        <p class="note">
+          To install: use Add to Home Screen in your phone’s browser. Visit once
+          while online to make the app available offline.
+        </p>
+      </section>
+    </script>
+    <script type="text/html" id="ui-progress-progressView-1">
+      <div class="day {{0}}" title="{{1}} workouts"><b>{{2}}</b>{{3}}</div>
+    </script>
+    <script type="text/html" id="ui-progress-progressView-2">
+      <div class="trend-row">
+        <strong>{{0}}</strong><span>{{1}}<br />Heaviest: {{2}} kg</span>
+      </div>
+    </script>
+    <script type="text/html" id="ui-progress-progressView-3">
+      <h1>Your progress</h1>
+      <p>Build consistency, one workout at a time.</p>
+      <h2 class="section-title">This week</h2>
+      <div class="week">{{0}}</div>
+      <div class="stats">
+        <div><strong>{{1}}</strong><span>gym sessions</span></div>
+        <div><strong>{{2}}</strong><span>cardio kilometres</span></div>
+        <div><strong>{{3}}</strong><span>total workouts</span></div>
+      </div>
+      <h2 class="section-title">Your exercise log</h2>
+      <p class="note">
+        Latest completed session and heaviest completed set. Compare the same
+        exercise on the same machine.
+      </p>
+      {{4}}
+    </script>
+    <script type="text/html" id="ui-history-historyView-1">
+      <div class="topline"><h1>Your history</h1></div>
+      <p>Every session counts. Here’s yours.</p>
+      <label class="field"
+        >Show<select id="history-filter">
+          <option value="all" {{1}}>All workouts</option>
+          <option value="gym" {{2}}>Gym</option>
+          <option value="cardio" {{3}}>Cardio</option>
+        </select></label
+      >
+      <div id="history-list">{{0}}</div>
+    </script>
+    <script type="text/html" id="ui-history-historyRows-2">
+      <article class="history-row">
+        <div class="history-top">
+          <h3>{{0}}</h3>
+          <span class="sub">{{1}}</span>
+        </div>
+        <p>{{2}}</p>
+        <div class="row-actions">
+          <button
+            class="history-action"
+            data-action="view"
+            data-id="{{3}}"
+            aria-label="View workout"
+            title="View workout"
+          >
+            <img
+              class="action-icon"
+              src="./icons/view.svg"
+              width="20"
+              height="20"
+              alt=""
+              aria-hidden="true"
+            /><span class="action-label">View</span>
+          </button>
+          <button
+            class="history-action"
+            data-action="repeat"
+            data-id="{{4}}"
+            aria-label="Repeat workout"
+            title="Repeat workout"
+          >
+            <img
+              class="action-icon"
+              src="./icons/repeat.svg"
+              width="20"
+              height="20"
+              alt=""
+              aria-hidden="true"
+            /><span class="action-label">Repeat</span>
+          </button>
+          <button
+            class="history-action"
+            data-action="edit"
+            data-id="{{5}}"
+            aria-label="Edit workout"
+            title="Edit workout"
+          >
+            <img
+              class="action-icon"
+              src="./icons/edit.svg"
+              width="20"
+              height="20"
+              alt=""
+              aria-hidden="true"
+            /><span class="action-label">Edit</span>
+          </button>
+          <button
+            class="history-action"
+            data-action="delete"
+            data-id="{{6}}"
+            aria-label="Delete workout"
+            title="Delete workout"
+          >
+            <img
+              class="action-icon"
+              src="./icons/delete.svg"
+              width="20"
+              height="20"
+              alt=""
+              aria-hidden="true"
+            /><span class="action-label">Delete</span>
+          </button>
+        </div>
+      </article>
+    </script>
+    <script type="text/html" id="ui-history-workoutDetail-3">
+      <div class="trend-row">Set {{0}}<span>{{1}} kg × {{2}} reps</span></div>
+    </script>
+    <script type="text/html" id="ui-history-workoutDetail-4">
+      <h3 class="section-title">{{0}}</h3>
+      {{1}}
+    </script>
+    <script type="text/html" id="ui-history-workoutDetail-5">
+      <p>{{0}} · {{1}} km · {{2}}<br />{{3}} min/km{{4}}</p>
+    </script>
+    <script type="text/html" id="ui-history-workoutDetail-6">
+      <h3 class="section-title">Warm-up</h3>
+      <p>{{0}}</p>
+    </script>
+    <script type="text/html" id="ui-history-workoutDetail-7">
+      <p>{{0}}</p>
+    </script>
+    <script type="text/html" id="ui-history-workoutDetail-8">
+      <h2>{{0}}</h2>
+      <p>{{1}}</p>
+      {{2}}{{3}}{{4}}<button class="btn soft" data-action="close">Close</button>
+    </script>
+    <script type="text/html" id="ui-workout-workoutView-1">
+      <section class="welcome">
+        <span class="eyebrow">MAKE TIME FOR YOU</span>
+        <h1>A little stronger,<br />one set at a time.</h1>
+        <p>Your gym and running journal.</p>
+      </section>
+      <div class="start-options">
+        <button class="start-choice" data-action="start" data-type="gym">
+          <span
+            ><strong>Start gym workout</strong
+            ><small>Weights, reps & your previous sets</small></span
+          ><svg
+            class="choice-icon"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 7v5l3 2" />
+          </svg></button
+        ><button class="start-choice" data-action="log">
+          <span
+            ><strong>Log a workout</strong
+            ><small
+              >Gym, run, walk or row · today or an earlier date</small
+            ></span
+          ><svg
+            class="choice-icon"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <rect x="5" y="4" width="14" height="17" rx="2" />
+            <rect x="9" y="2" width="6" height="4" rx="1" />
+            <path d="M9 11h6M9 15h6" />
+          </svg>
+        </button>
+      </div>
+    </script>
+    <script type="text/html" id="ui-workout-workoutView-2">
+      <span class="timer" id="elapsed">00:00</span>
+    </script>
+    <script type="text/html" id="ui-workout-workoutView-3">
+      <div id="rest-area"></div>
+    </script>
+    <script type="text/html" id="ui-workout-workoutView-5">
+      <p class="note">
+        Add your first exercise. Enter weight and reps for each set.
+      </p>
+    </script>
+    <script type="text/html" id="ui-workout-workoutView-6">
+      <button class="btn outline" data-action="add-exercise">
+        + Add exercise</button
+      >{{0}}
+    </script>
+    <script type="text/html" id="ui-workout-workoutView-7">
+      <h1>{{0}}</h1>
+      <div class="sub">{{1}} · {{2}}</div>
+      <div class="timer-row">{{3}}<span class="badge">{{4}}</span></div>
+      {{5}}
+      <details {{6}}>
+        <summary class="text-btn">Workout details</summary>
+        {{7}}{{8}}<label class="field"
+          >Notes<textarea name="notes" placeholder="How did it feel?">
+{{9}}</textarea
+          >
+        </label>
+      </details>
+      {{10}}
+      <div class="finish-area">
+        <button class="btn" data-action="finish">{{11}}</button
+        ><button class="btn danger" data-action="discard">{{12}}</button>
+      </div>
+    </script>
+    <script type="text/html" id="exercise-warmup-row">
+      <tr class="warmup-row" data-row-index="0">
+        <td>Warm-up<small>Optional</small></td>
+        <td>—</td>
+        <td>
+          <input
+            type="number"
+            min="0"
+            step="0.5"
+            inputmode="decimal"
+            data-warmup="kg"
+            value="{{0}}"
+            placeholder="—"
+            aria-label="{{2}} warm-up weight in kilograms"
+          />
+        </td>
+        <td>
+          <input
+            type="number"
+            min="1"
+            step="1"
+            inputmode="numeric"
+            data-warmup="reps"
+            value="{{1}}"
+            placeholder="—"
+            aria-label="{{2}} warm-up reps"
+          />
+        </td>
+        <td class="set-move-cell">
+          <button
+            type="button"
+            class="set-drag-handle"
+            data-drag-set
+            aria-label="Reorder warm-up; use up and down arrow keys"
+            title="Drag to reorder"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M8 5h.01M16 5h.01M8 12h.01M16 12h.01M8 19h.01M16 19h.01"
+              />
+            </svg>
+          </button>
+        </td>
+      </tr>
+    </script>
+    <script type="text/html" id="exercise-warmup-detail">
+      <div class="trend-row">Warm-up<span>{{0}} kg x {{1}} reps</span></div>
+    </script>
+    <script type="text/html" id="ui-workout-exerciseView-8">
+      <tr class="{{0}}" data-row-index="{{1}}">
+        <td>{{1}}{{13}}</td>
+        <td>{{2}}</td>
+        <td>
+          <input
+            type="number"
+            inputmode="decimal"
+            step="0.5"
+            min="0"
+            data-set="{{3}}"
+            data-key="kg"
+            value="{{4}}"
+            placeholder="{{5}}"
+            aria-label="{{6}} set {{7}} weight in kilograms"
+          />
+        </td>
+        <td>
+          <input
+            type="number"
+            inputmode="numeric"
+            step="1"
+            min="1"
+            data-set="{{8}}"
+            data-key="reps"
+            value="{{9}}"
+            placeholder="{{10}}"
+            aria-label="{{11}} set {{12}} reps"
+          />
+        </td>
+        <td class="set-move-cell">
+          <button
+            type="button"
+            class="set-drag-handle"
+            data-drag-set
+            aria-label="Reorder set {{1}}; use up and down arrow keys"
+            title="Drag to reorder"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M8 5h.01M16 5h.01M8 12h.01M16 12h.01M8 19h.01M16 19h.01"
+              />
+            </svg>
+          </button>
+        </td>
+      </tr>
+    </script>
+    <script type="text/html" id="set-rest-button">
+      <button
+        type="button"
+        class="set-rest-button"
+        data-action="start-rest"
+        aria-label="Done with {{0}} set {{1}}: start 90-second rest"
+      >
+        Done
+      </button>
+    </script>
+    <script type="text/html" id="ui-workout-exerciseView-9">
+      <section class="exercise" data-exercise="{{0}}">
+        <div class="exercise-top">
+          <h2>{{1}}</h2>
+          <button
+            class="icon-btn"
+            data-action="remove-exercise"
+            data-id="{{2}}"
+            aria-label="Remove {{3}}"
+          >
+            ×
+          </button>
+        </div>
+        <div class="sub">{{4}}</div>
+        <table class="set-table">
+          <thead>
+            <tr>
+              <th scope="col">SET</th>
+              <th scope="col">LAST TIME</th>
+              <th scope="col">KG</th>
+              <th scope="col">REPS</th>
+              <th scope="col" aria-label="Reorder sets"></th>
+            </tr>
+          </thead>
+          <tbody>
+            {{5}}
+          </tbody>
+        </table>
+        <div class="set-actions">
+          <button class="text-btn" data-action="add-set" data-id="{{6}}">
+            + Add set</button
+          ><button
+            class="text-btn quiet"
+            data-action="remove-set"
+            data-id="{{7}}"
+          >
+            Remove last set
+          </button>
+        </div>
+      </section>
+    </script>
+    <script type="text/html" id="ui-workout-cardioView-10">
+      <option {{0}}>{{1}}</option>
+    </script>
+    <script type="text/html" id="ui-workout-cardioView-11">
+      <section class="exercise">
+        <label class="field"
+          >Activity<select name="activity">
+            {{0}}
+          </select></label
+        >
+        <div class="field-grid">{{1}}{{2}}</div>
+        {{3}}
+        <div class="rest">
+          Average pace <strong id="pace">{{4}} min/km</strong>
+        </div>
+      </section>
+    </script>
+    <script type="text/html" id="app-confirmAction-1">
+      <h2>{{0}}</h2>
+      <p>{{1}}</p>
+      <button class="btn" id="confirm-action">{{2}}</button
+      ><button class="btn soft" data-action="close">Cancel</button>
+    </script>
+    <script type="text/html" id="app-chooseExercise-2">
+      <div class="dialog-head">
+        <h2>Add exercise</h2>
+        <button class="icon-btn" data-action="close" aria-label="Close">
+          ×
+        </button>
+      </div>
+      <label class="field"
+        >Find or create an exercise<input
+          id="exercise-search"
+          placeholder="e.g. Seated leg press"
+          autocomplete="off"
+      /></label>
+      <button class="btn outline" data-action="manage-categories">
+        Manage categories
+      </button>
+      <div class="exercise-tabs" role="tablist" aria-label="Exercise group">
+        {{0}}
+      </div>
+      <p class="note">Arms includes chest, back and shoulders.</p>
+      <div
+        id="exercise-options"
+        class="exercise-list"
+        role="tabpanel"
+        aria-labelledby="legs-tab"
+      ></div>
+      <label class="field"
+        >Custom exercise category<select id="custom-exercise-category">
+          {{1}}
+        </select></label
+      >
+      <button class="btn outline" id="custom-exercise">
+        Add custom exercise
+      </button>
+      <p class="note">
+        Use the same name next time to see your previous sets. For dumbbells,
+        consistently log the weight of one dumbbell.
+      </p>
+    </script>
+    <script type="text/html" id="app-chooseExercise-3">
+      <button class="exercise-option" data-name="{{0}}">{{1}}</button>
+    </script>
+    <script type="text/html" id="app-tick-4">
+      <div class="rest">
+        <span>Rest · {{0}}:{{1}}</span
+        ><button class="text-btn" data-action="skip-rest">Skip</button>
+      </div>
+    </script>
+    <script type="text/html" id="app-view-5">
+      <h2>Log a workout</h2>
+      <p>
+        Add a completed gym session, run, walk or rowing session. Choose today
+        or an earlier date.
+      </p>
+      {{0}}<button class="btn" id="past-gym">Gym workout</button
+      ><button class="btn outline" id="past-cardio">Run / walk / row</button
+      ><button class="btn soft" data-action="close">Cancel</button>
+    </script>
+    <script type="text/html" id="app-view-6">
+      <h1>Storage is unavailable</h1>
+      <p>
+        Repanda needs browser storage to keep your workouts. Enable site storage
+        or try a regular browser window, then reload.
+      </p>
+    </script>
+    <script type="text/html" id="duration-fields">
+      <fieldset class="duration-fields">
+        <legend>Duration (HH:mm:ss)</legend>
+        <div class="duration-inputs">
+          <label
+            >Hours<input
+              name="duration-hours"
+              type="number"
+              min="0"
+              step="1"
+              inputmode="numeric"
+              placeholder="00"
+              value="{{0}}"
+          /></label>
+          <span aria-hidden="true">:</span>
+          <label
+            >Minutes<input
+              name="duration-minutes"
+              type="number"
+              min="0"
+              max="59"
+              step="1"
+              inputmode="numeric"
+              placeholder="00"
+              value="{{1}}"
+          /></label>
+          <span aria-hidden="true">:</span
+          ><label
+            >Seconds<input
+              name="duration-seconds"
+              type="number"
+              min="0"
+              max="59"
+              step="1"
+              inputmode="numeric"
+              placeholder="00"
+              value="{{2}}"
+          /></label>
+        </div>
+      </fieldset>
+    </script>
+    <script type="text/html" id="exercise-category-tab">
+      <button
+        type="button"
+        role="tab"
+        id="{{0}}-tab"
+        data-exercise-group="{{0}}"
+        aria-selected="false"
+        aria-controls="exercise-options"
+        tabindex="-1"
+      >
+        {{1}}
+      </button>
+    </script>
+    <script type="text/html" id="exercise-category-option">
+      <option value="{{0}}">{{1}}</option>
+    </script>
+    <script type="text/html" id="category-manager">
+      <div class="dialog-head">
+        <h2>Exercise categories</h2>
+        <button class="icon-btn" data-action="close" aria-label="Close">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="m6 6 12 12M18 6 6 18" />
+          </svg>
+        </button>
+      </div>
+      <p>
+        Rename categories or add a new muscle group. Removing a category moves
+        its exercises to your chosen replacement; workouts are kept.
+      </p>
+      <div class="category-list">{{0}}</div>
+      <form id="new-category-form">
+        <label class="field"
+          >New category<input
+            id="new-category-name"
+            maxlength="60"
+            required
+            placeholder="e.g. Back" /></label
+        ><button class="btn" type="submit">Add category</button>
+      </form>
+      <button class="btn outline" data-action="category-picker-back">
+        Done
+      </button>
+    </script>
+    <script type="text/html" id="category-manager-row">
+      <section class="category-editor" data-category-row="{{0}}">
+        <label class="field"
+          >Category name<input value="{{1}}" maxlength="60"
+        /></label>
+        <button class="btn outline" type="button" data-rename-category>
+          Save name
+        </button>
+        <label class="field"
+          >Move exercises to when deleting<select {{3}}>
+            {{2}}
+          </select></label
+        >
+        <button class="btn danger" type="button" data-delete-category {{3}}>
+          Move exercises &amp; delete category
+        </button>
+      </section>
+    </script>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
