@@ -111,7 +111,7 @@ function validDate(value) {
   );
 }
 
-export function validateWorkout(workout) {
+export function validateWorkout(workout, options = {}) {
   if (
     !object(workout) ||
     !text(workout.id) ||
@@ -122,7 +122,7 @@ export function validateWorkout(workout) {
     !text(workout.notes)
   )
     return false;
-  for (const key of ["startedAt", "finishedAt", "elapsedSeconds"]) {
+  for (const key of ["startedAt", "finishedAt", "elapsedSeconds", "pausedAt"]) {
     if (workout[key] !== undefined && !nonnegative(workout[key])) return false;
   }
   if (workout.editing !== undefined && typeof workout.editing !== "boolean")
@@ -146,6 +146,11 @@ export function validateWorkout(workout) {
         return false;
       ids.add(exercise.id);
       if (
+        exercise.machineConfig !== undefined &&
+        (!text(exercise.machineConfig) || exercise.machineConfig.length > 500)
+      )
+        return false;
+      if (
         exercise.group !== undefined &&
         (typeof exercise.group !== "string" || !exercise.group.trim())
       )
@@ -155,6 +160,12 @@ export function validateWorkout(workout) {
         if (
           !object(warmup) ||
           !(
+            (options?.draft === true &&
+              (warmup.kg === "" || nonnegative(warmup.kg)) &&
+              (warmup.reps === "" ||
+                (numeric(warmup.reps) &&
+                  Number.isInteger(Number(warmup.reps)) &&
+                  Number(warmup.reps) > 0))) ||
             (warmup.kg === "" && warmup.reps === "") ||
             (nonnegative(warmup.kg) &&
               numeric(warmup.reps) &&
@@ -189,15 +200,25 @@ export function validateBackup(data) {
     data.app !== "repanda" ||
     data.version !== 1 ||
     !validCategoryData(data) ||
+    (data.pausedWorkouts !== undefined &&
+      (!Array.isArray(data.pausedWorkouts) ||
+        !data.pausedWorkouts.every(
+          (w) =>
+            validateWorkout(w, { draft: true }) &&
+            nonnegative(w.startedAt) &&
+            nonnegative(w.pausedAt),
+        ))) ||
     (data.editDrafts !== undefined &&
       (!Array.isArray(data.editDrafts) ||
         !data.editDrafts.every(
-          (draft) => validateWorkout(draft) && draft.editing === true,
+          (draft) =>
+            validateWorkout(draft, { draft: true }) && draft.editing === true,
         ))) ||
     !Array.isArray(data.workouts) ||
     !data.workouts.every(validateWorkout) ||
     (data.active !== null &&
-      (!validateWorkout(data.active) || !nonnegative(data.active.startedAt)))
+      (!validateWorkout(data.active, { draft: true }) ||
+        !nonnegative(data.active.startedAt)))
   ) {
     throw new Error(
       "This is not a valid Repanda backup. Your current data has not changed.",
@@ -216,3 +237,10 @@ export const completedSets = (workout) =>
     (count, exercise) => count + exercise.sets.filter((set) => set.done).length,
     0,
   ) || 0;
+
+export const DEFAULT_REST_SECONDS = 90;
+export const MAX_REST_SECONDS = 3600;
+
+export function validRestSeconds(value) {
+  return Number.isInteger(value) && value >= 1 && value <= MAX_REST_SECONDS;
+}

@@ -1,7 +1,36 @@
 import { id, today } from "../models/workout.js";
 
+export function pauseWorkout(state, now = Date.now()) {
+  if (!state.active) return;
+  const draft = structuredClone(state.active);
+  if (draft.editing) {
+    state.editDrafts = [
+      ...(state.editDrafts || []).filter((w) => w.id !== draft.id),
+      draft,
+    ];
+  } else {
+    draft.pausedAt = now;
+    state.pausedWorkouts = [
+      ...(state.pausedWorkouts || []).filter((w) => w.id !== draft.id),
+      draft,
+    ];
+  }
+  state.active = null;
+}
+
+export function resumeWorkout(state, workoutId, now = Date.now()) {
+  const draft = (state.pausedWorkouts || []).find((w) => w.id === workoutId);
+  if (!draft) return false;
+  pauseWorkout(state, now);
+  state.active = structuredClone(draft);
+  state.active.startedAt += Math.max(0, now - (draft.pausedAt || now));
+  delete state.active.pausedAt;
+  state.pausedWorkouts = state.pausedWorkouts.filter((w) => w.id !== workoutId);
+  return true;
+}
+
 export function openWorkoutEdit(state, record) {
-  if (state.active && !state.active.editing) return false;
+  if (state.active && !state.active.editing) pauseWorkout(state);
   if (state.active?.id === record.id) return true;
   state.editDrafts ??= [];
   if (state.active) {
@@ -21,6 +50,7 @@ export function openWorkoutEdit(state, record) {
 export function finishWorkout(draft, now = Date.now()) {
   const workout = structuredClone(draft);
   delete workout.editing;
+  delete workout.pausedAt;
   if (workout.type === "gym") {
     workout.exercises = workout.exercises
       .map((exercise) => ({
@@ -74,6 +104,29 @@ export function mergeBackup(current, incoming) {
   return {
     state: {
       ...current,
+      pausedWorkouts: [
+        ...(current.pausedWorkouts || []),
+        ...(incoming.pausedWorkouts || []).filter(
+          (w) =>
+            w.id !== current.active?.id &&
+            !(current.pausedWorkouts || []).some((local) => local.id === w.id),
+        ),
+      ],
+      customExercises: [
+        ...(current.customExercises || []),
+        ...(incoming.customExercises || []).filter(
+          (e) =>
+            !(current.customExercises || []).some(
+              (local) => local.name.toLowerCase() === e.name.toLowerCase(),
+            ),
+        ),
+      ],
+      deletedExercises: [
+        ...new Set([
+          ...(current.deletedExercises || []),
+          ...(incoming.deletedExercises || []),
+        ]),
+      ],
       ...(current.editDrafts || incoming.editDrafts
         ? {
             editDrafts: [

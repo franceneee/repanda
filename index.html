@@ -68,8 +68,8 @@
     </script>
     <script type="text/html" id="ui-backup-backupView-1">
       <h1>Keep your journal</h1>
-      <button class="btn outline" data-action="manage-categories">
-        Manage exercise categories
+      <button class="btn outline" data-action="manage-exercises">
+        Manage exercises
       </button>
       <p>Your workouts live in this browser on this device.</p>
       <section class="backup-block">
@@ -241,7 +241,7 @@
       <p>{{1}}</p>
       {{2}}{{3}}{{4}}<button class="btn soft" data-action="close">Close</button>
     </script>
-    <script type="text/html" id="ui-workout-workoutView-1">
+    <script type="text/html" id="workout-start-screen">
       <section class="welcome">
         <span class="eyebrow">MAKE TIME FOR YOU</span>
         <h1>A little stronger,<br />one set at a time.</h1>
@@ -280,23 +280,31 @@
         </button>
       </div>
     </script>
-    <script type="text/html" id="ui-workout-workoutView-2">
+    <script type="text/html" id="workout-elapsed-timer">
       <span class="timer" id="elapsed">00:00</span>
     </script>
-    <script type="text/html" id="ui-workout-workoutView-3">
+    <script type="text/html" id="workout-rest-area">
       <div id="rest-area"></div>
     </script>
-    <script type="text/html" id="ui-workout-workoutView-5">
+    <script type="text/html" id="workout-empty-exercises">
       <p class="note">
         Add your first exercise. Enter weight and reps for each set.
       </p>
     </script>
-    <script type="text/html" id="ui-workout-workoutView-6">
-      <button class="btn outline" data-action="add-exercise">
-        + Add exercise</button
-      >{{0}}
+    <script type="text/html" id="add-exercise-button">
+      <button
+        type="button"
+        class="icon-btn library-save"
+        data-action="add-exercise"
+        aria-label="Add exercise"
+        title="Add exercise"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M12 5v14M5 12h14" />
+        </svg>
+      </button>
     </script>
-    <script type="text/html" id="ui-workout-workoutView-7">
+    <script type="text/html" id="workout-screen">
       <h1>{{0}}</h1>
       <div class="sub">{{1}} · {{2}}</div>
       <div class="timer-row">{{3}}<span class="badge">{{4}}</span></div>
@@ -308,17 +316,44 @@
 {{9}}</textarea
           >
         </label>
+        {{14}}
       </details>
       {{10}}
-      <div class="finish-area">
-        <button class="btn" data-action="finish">{{11}}</button
-        ><button class="btn danger" data-action="discard">{{12}}</button>
+      <div class="finish-area">{{11}} {{12}} {{13}}</div>
+    </script>
+    <script type="text/html" id="workout-edit-actions">
+      <div class="workout-edit-actions">
+        <button
+          type="button"
+          class="icon-btn library-save"
+          data-action="finish"
+          aria-label="{{0}}"
+          title="{{0}}"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path
+              d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h12l4 4v12a2 2 0 0 1-2 2Z"
+            />
+            <path d="M7 3v6h10V3M7 21v-8h10v8" />
+          </svg>
+        </button>
+        <button
+          type="button"
+          class="icon-btn library-remove"
+          data-action="discard"
+          aria-label="{{1}}"
+          title="{{1}}"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="m6 6 12 12M18 6 6 18" />
+          </svg>
+        </button>
       </div>
     </script>
     <script type="text/html" id="exercise-warmup-row">
       <tr class="warmup-row" data-row-index="0">
         <td>Warm-up<small>Optional</small></td>
-        <td>—</td>
+        <td>{{3}}</td>
         <td>
           <input
             type="number"
@@ -363,7 +398,7 @@
     <script type="text/html" id="exercise-warmup-detail">
       <div class="trend-row">Warm-up<span>{{0}} kg x {{1}} reps</span></div>
     </script>
-    <script type="text/html" id="ui-workout-exerciseView-8">
+    <script type="text/html" id="workout-set-row">
       <tr class="{{0}}" data-row-index="{{1}}">
         <td>{{1}}{{13}}</td>
         <td>{{2}}</td>
@@ -413,17 +448,34 @@
     <script type="text/html" id="set-rest-button">
       <button
         type="button"
-        class="set-rest-button"
+        class="icon-btn set-rest-button"
         data-action="start-rest"
-        aria-label="Done with {{0}} set {{1}}: start 90-second rest"
+        aria-label="Done with {{0}} set {{1}}: start rest timer"
+        title="Start rest timer"
       >
-        Done
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="m5 12 4 4L19 6" />
+        </svg>
       </button>
     </script>
-    <script type="text/html" id="ui-workout-exerciseView-9">
+    <script type="text/html" id="workout-exercise-card">
       <section class="exercise" data-exercise="{{0}}">
         <div class="exercise-top">
-          <h2>{{1}}</h2>
+          <h2>
+            <button
+              type="button"
+              class="exercise-toggle"
+              data-action="toggle-exercise"
+              data-id="{{0}}"
+              aria-expanded="{{9}}"
+              aria-controls="exercise-panel-{{0}}"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+              <span>{{1}}<small>{{11}}</small></span>
+            </button>
+          </h2>
           <button
             class="icon-btn"
             data-action="remove-exercise"
@@ -433,38 +485,41 @@
             ×
           </button>
         </div>
-        <div class="sub">{{4}}</div>
-        <table class="set-table">
-          <thead>
-            <tr>
-              <th scope="col">SET</th>
-              <th scope="col">LAST TIME</th>
-              <th scope="col">KG</th>
-              <th scope="col">REPS</th>
-              <th scope="col" aria-label="Reorder sets"></th>
-            </tr>
-          </thead>
-          <tbody>
-            {{5}}
-          </tbody>
-        </table>
-        <div class="set-actions">
-          <button class="text-btn" data-action="add-set" data-id="{{6}}">
-            + Add set</button
-          ><button
-            class="text-btn quiet"
-            data-action="remove-set"
-            data-id="{{7}}"
-          >
-            Remove last set
-          </button>
+        <div id="exercise-panel-{{0}}" {{10}}>
+          <div class="sub">{{4}}</div>
+          {{8}}
+          <table class="set-table">
+            <thead>
+              <tr>
+                <th scope="col">SET</th>
+                <th scope="col">LAST TIME</th>
+                <th scope="col">KG</th>
+                <th scope="col">REPS</th>
+                <th scope="col" aria-label="Reorder sets"></th>
+              </tr>
+            </thead>
+            <tbody>
+              {{5}}
+            </tbody>
+          </table>
+          <div class="set-actions">
+            <button class="text-btn" data-action="add-set" data-id="{{6}}">
+              + Add set</button
+            ><button
+              class="text-btn quiet"
+              data-action="remove-set"
+              data-id="{{7}}"
+            >
+              Remove last set
+            </button>
+          </div>
         </div>
       </section>
     </script>
-    <script type="text/html" id="ui-workout-cardioView-10">
+    <script type="text/html" id="workout-treadmill-fields">
       <option {{0}}>{{1}}</option>
     </script>
-    <script type="text/html" id="ui-workout-cardioView-11">
+    <script type="text/html" id="workout-cardio-fields">
       <section class="exercise">
         <label class="field"
           >Activity<select name="activity">
@@ -497,8 +552,8 @@
           placeholder="e.g. Seated leg press"
           autocomplete="off"
       /></label>
-      <button class="btn outline" data-action="manage-categories">
-        Manage categories
+      <button class="btn outline" data-action="manage-exercises">
+        Manage exercises
       </button>
       <div class="exercise-tabs" role="tablist" aria-label="Exercise group">
         {{0}}
@@ -619,6 +674,9 @@
         Rename categories or add a new muscle group. Removing a category moves
         its exercises to your chosen replacement; workouts are kept.
       </p>
+      <button class="btn outline" id="manage-exercises">
+        Edit exercises and their categories
+      </button>
       <div class="category-list">{{0}}</div>
       <form id="new-category-form">
         <label class="field"
@@ -650,6 +708,158 @@
           Move exercises &amp; delete category
         </button>
       </section>
+    </script>
+    <script type="text/html" id="paused-workouts">
+      <section class="paused-workouts">
+        <h2>Resume a workout</h2>
+        {{0}}
+      </section>
+    </script>
+    <script type="text/html" id="paused-workout-row">
+      <article class="paused-workout">
+        <div>
+          <strong>{{0}}</strong>
+          <p>{{1}} · Paused</p>
+        </div>
+        <button class="btn outline" data-action="resume" data-id="{{2}}">
+          Resume
+        </button>
+      </article>
+    </script>
+    <script type="text/html" id="pause-workout-button">
+      <button
+        type="button"
+        class="icon-btn library-save"
+        data-action="pause"
+        aria-label="Pause workout"
+        title="Pause workout"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M6 4h4v16H6zM14 4h4v16h-4z" />
+        </svg>
+      </button>
+    </script>
+    <script type="text/html" id="machine-config-field">
+      <label class="field machine-config"
+        >Machine configuration (optional)<input
+          data-machine-config
+          maxlength="500"
+          value="{{0}}"
+          placeholder="Seat, backrest or range settings"
+        /><small>{{1}}</small></label
+      >
+    </script>
+    <script type="text/html" id="machine-config-detail">
+      <p class="note">Machine configuration: {{0}}</p>
+    </script>
+    <script type="text/html" id="library-category-option">
+      <option value="{{0}}" {{2}}>{{1}}</option>
+    </script>
+    <script type="text/html" id="exercise-manager">
+      <div class="dialog-head">
+        <h2>Your exercises</h2>
+        <button class="icon-btn" data-action="close" aria-label="Close">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="m6 6 12 12M18 6 6 18" />
+          </svg>
+        </button>
+      </div>
+      <p>
+        Rename an exercise or change its category. Changes also apply to saved
+        sessions. Removing an exercise hides it from the picker and keeps your
+        workout history.
+      </p>
+      <div
+        class="exercise-tabs"
+        role="tablist"
+        aria-label="Manage exercises by category"
+      >
+        {{2}}
+      </div>
+      <details class="library-add">
+        <summary class="text-btn">Add an exercise</summary>
+        <form id="new-exercise-form" class="library-create">
+          <label class="field"
+            >New exercise<input id="library-new-name" maxlength="100" required
+          /></label>
+          <label class="field"
+            >Category<select id="library-new-category">
+              {{1}}
+            </select></label
+          >
+          <button class="btn" type="submit">Add exercise</button>
+        </form>
+      </details>
+      <div
+        class="exercise-library"
+        id="library-panel"
+        role="tabpanel"
+        tabindex="0"
+      >
+        {{0}}
+        <p id="library-empty" class="note" hidden>
+          No exercises in this category yet.
+        </p>
+      </div>
+      <button class="btn outline" data-action="manage-categories">
+        Manage muscle groups
+      </button>
+    </script>
+    <script type="text/html" id="exercise-manager-row">
+      <section
+        class="library-editor"
+        data-library-exercise="{{0}}"
+        data-library-group="{{2}}"
+      >
+        <label class="field"
+          >Exercise name<input value="{{0}}" maxlength="100"
+        /></label>
+        <label class="field"
+          >Category<select>
+            {{1}}
+          </select></label
+        >
+        <div class="library-actions">
+          <button
+            type="button"
+            class="icon-btn library-save"
+            data-save-library-exercise
+            aria-label="Save {{0}}"
+            title="Save exercise"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path
+                d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h12l4 4v12a2 2 0 0 1-2 2Z"
+              />
+              <path d="M7 3v6h10V3M7 21v-8h10v8" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            class="icon-btn library-remove"
+            data-delete-library-exercise
+            aria-label="Remove {{0}} from library"
+            title="Remove from library"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7" />
+            </svg>
+          </button>
+        </div>
+      </section>
+    </script>
+    <script type="text/html" id="library-category-tab">
+      <button
+        type="button"
+        role="tab"
+        id="library-tab-{{0}}"
+        data-library-category="{{0}}"
+        aria-controls="library-panel"
+        aria-selected="false"
+        tabindex="-1"
+      >
+        {{1}}
+      </button>
     </script>
     <script type="module" src="./app.js"></script>
   </body>

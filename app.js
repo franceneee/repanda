@@ -9,6 +9,9 @@ import {
   categoryFor,
   saveCategory,
   deleteCategory,
+  exerciseLibrary,
+  saveExercise,
+  deleteExercise,
 } from "./models/categories.js";
 import { htmlTemplate } from "./ui/templates.js";
 import {
@@ -16,15 +19,18 @@ import {
   openWorkoutEdit,
   repeatWorkout,
   mergeBackup,
+  pauseWorkout,
+  resumeWorkout,
 } from "./features/journal.js";
 import { readState, writeState } from "./db/db.js";
 import {
-  EXERCISES,
   exerciseGroup,
   id,
   newWorkout,
   lastExercise,
   completedSets,
+  DEFAULT_REST_SECONDS,
+  validRestSeconds,
   isCompleteSet,
   durationMinutes,
   validateBackup,
@@ -43,8 +49,10 @@ let state = { workouts: [], active: null },
   saveQueue = Promise.resolve(),
   restUntil = 0,
   historyFilter = "all",
+  libraryCategory = "legs",
   toastTimeout;
 const route = () => location.hash.slice(1) || "workout";
+const collapsedExercises = new Set();
 installSetReordering(app, (exerciseId, from, to) => {
   const exercise = state.active?.exercises?.find((e) => e.id === exerciseId);
   if (!exercise || !reorderSets(exercise, from, to)) return;
@@ -100,7 +108,14 @@ function render() {
     : "workout";
   app.innerHTML =
     tab === "workout"
-      ? workoutView(state.active, state.workouts, state.active?.editing)
+      ? workoutView(
+          state.active,
+          state.workouts,
+          state.active?.editing,
+          state.pausedWorkouts,
+          state,
+          collapsedExercises,
+        )
       : tab === "history"
         ? historyView(state.workouts, historyFilter)
         : tab === "progress"
@@ -133,11 +148,7 @@ function goWorkout() {
   window.scrollTo(0, 0);
 }
 function start(type, date) {
-  if (state.active) {
-    toast("Finish or discard your current workout first.");
-    goWorkout();
-    return;
-  }
+  pauseWorkout(state);
   state.active = newWorkout(type);
   if (date) state.active.date = date;
   if (date) state.active.manual = true;
@@ -167,6 +178,7 @@ function manageCategories() {
         .join(""),
     ]),
   );
+  dialog.querySelector("#manage-exercises").onclick = manageExercises;
   dialog.querySelector("#new-category-form").onsubmit = async (event) => {
     event.preventDefault();
     await changeCategories(() =>
@@ -193,6 +205,116 @@ function manageCategories() {
   });
 }
 
+function manageExercises() {
+  if (!state.categories.some((c) => c.id === libraryCategory))
+    libraryCategory = state.categories[0].id;
+  const options = (selected) =>
+    state.categories
+      .map((c) =>
+        htmlTemplate("library-category-option", [
+          esc(c.id),
+          esc(c.label),
+          c.id === selected ? "selected" : "",
+        ]),
+      )
+      .join("");
+  show(
+    htmlTemplate("exercise-manager", [
+      exerciseLibrary(state)
+        .map((e) =>
+          htmlTemplate("exercise-manager-row", [
+            esc(e.name),
+            options(e.group),
+            esc(e.group),
+          ]),
+        )
+        .join(""),
+      options(libraryCategory),
+      state.categories
+        .map((c) =>
+          htmlTemplate("library-category-tab", [esc(c.id), esc(c.label)]),
+        )
+        .join(""),
+    ]),
+  );
+  const selectCategory = (category) => {
+    libraryCategory = category;
+    dialog.querySelectorAll("[data-library-category]").forEach((tab) => {
+      const selected = tab.dataset.libraryCategory === category;
+      tab.setAttribute("aria-selected", String(selected));
+      tab.tabIndex = selected ? 0 : -1;
+    });
+    let count = 0;
+    dialog.querySelectorAll("[data-library-exercise]").forEach((row) => {
+      row.hidden = row.dataset.libraryGroup !== category;
+      if (!row.hidden) count++;
+    });
+    dialog.querySelector("#library-empty").hidden = count > 0;
+    dialog
+      .querySelector("#library-panel")
+      .setAttribute("aria-labelledby", `library-tab-${category}`);
+    dialog.querySelector("#library-new-category").value = category;
+  };
+  dialog.querySelectorAll("[data-library-category]").forEach((tab) => {
+    tab.onclick = () => selectCategory(tab.dataset.libraryCategory);
+    tab.onkeydown = (event) => {
+      if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key))
+        return;
+      event.preventDefault();
+      const categories = state.categories;
+      const index = categories.findIndex((c) => c.id === libraryCategory);
+      const next =
+        event.key === "Home"
+          ? 0
+          : event.key === "End"
+            ? categories.length - 1
+            : (index +
+                (event.key === "ArrowRight" ? 1 : -1) +
+                categories.length) %
+              categories.length;
+      selectCategory(categories[next].id);
+      dialog.querySelectorAll("[data-library-category]")[next].focus();
+    };
+  });
+  selectCategory(libraryCategory);
+  const change = async (update) => {
+    const original = structuredClone(state);
+    try {
+      update();
+      await save();
+      render();
+      manageExercises();
+      toast("Exercise library updated.");
+    } catch (error) {
+      state = original;
+      toast(error.message);
+    }
+  };
+  dialog.querySelector("#new-exercise-form").onsubmit = (event) => {
+    event.preventDefault();
+    change(() =>
+      saveExercise(
+        state,
+        dialog.querySelector("#library-new-name").value,
+        dialog.querySelector("#library-new-category").value,
+      ),
+    );
+  };
+  dialog.querySelectorAll("[data-library-exercise]").forEach((row) => {
+    row.querySelector("[data-save-library-exercise]").onclick = () =>
+      change(() =>
+        saveExercise(
+          state,
+          row.querySelector("input").value,
+          row.querySelector("select").value,
+          row.dataset.libraryExercise,
+        ),
+      );
+    row.querySelector("[data-delete-library-exercise]").onclick = () =>
+      change(() => deleteExercise(state, row.dataset.libraryExercise));
+  });
+}
+
 async function changeCategories(change) {
   const original = structuredClone(state);
   try {
@@ -213,13 +335,7 @@ function chooseExercise() {
   ];
   const categories = state.categories;
   let group = categories[0].id;
-  const names = [
-    ...new Set([
-      ...EXERCISES,
-      ...known.map((e) => e.name),
-      ...state.workouts.flatMap((w) => (w.exercises || []).map((e) => e.name)),
-    ]),
-  ].sort();
+  const names = exerciseLibrary(state).map((e) => e.name);
   show(
     htmlTemplate("app-chooseExercise-2", [
       categories
@@ -311,6 +427,13 @@ function chooseExercise() {
 }
 function addExercise(name, group = exerciseGroup(name)) {
   name = canonicalExerciseName(name);
+  const libraryEntry = exerciseLibrary(state).find(
+    (e) => e.name.toLowerCase() === name.toLowerCase(),
+  );
+  if (libraryEntry) {
+    name = libraryEntry.name;
+    group = libraryEntry.group;
+  }
   const w = state.active;
   if (!w) return;
   const existing = w.exercises.find(
@@ -321,6 +444,15 @@ function addExercise(name, group = exerciseGroup(name)) {
     return;
   }
   state.exerciseGroups[name.trim().toLowerCase()] = group;
+  state.deletedExercises = (state.deletedExercises || []).filter(
+    (key) => key !== name.toLowerCase(),
+  );
+  state.customExercises = [
+    ...(state.customExercises || []).filter(
+      (e) => e.name.toLowerCase() !== name.toLowerCase(),
+    ),
+    { name, group },
+  ];
   const prior = lastExercise(
     state.workouts.filter((x) => x.id !== w.id),
     name,
@@ -331,6 +463,8 @@ function addExercise(name, group = exerciseGroup(name)) {
     id: id(),
     name,
     group,
+    warmup: structuredClone(prior?.warmup || { kg: "", reps: "" }),
+    machineConfig: prior?.machineConfig || "",
     sets: priorSets?.length
       ? priorSets.map((s) => ({ kg: s.kg, reps: s.reps, done: false }))
       : Array.from({ length: 3 }, () => ({ kg: "", reps: "", done: false })),
@@ -443,6 +577,14 @@ document.addEventListener("input", (e) => {
     save();
     return;
   }
+  if (target.hasAttribute("data-machine-config")) {
+    const exercise = w.exercises.find(
+      (x) => x.id === target.closest("[data-exercise]").dataset.exercise,
+    );
+    exercise.machineConfig = target.value;
+    save();
+    return;
+  }
   if (target.dataset.key && target.dataset.key !== "done") {
     const exercise = w.exercises.find(
       (x) => x.id === target.closest("[data-exercise]").dataset.exercise,
@@ -474,6 +616,17 @@ document.addEventListener("input", (e) => {
 document.addEventListener("change", (e) => {
   const t = e.target,
     w = state.active;
+  if (t.name === "rest-seconds") {
+    const seconds = t.valueAsNumber;
+    if (!validRestSeconds(seconds)) {
+      t.reportValidity();
+      t.value = state.restSeconds ?? DEFAULT_REST_SECONDS;
+      return;
+    }
+    state.restSeconds = seconds;
+    save();
+    return;
+  }
   if (t.id === "history-filter") {
     historyFilter = t.value;
     document.querySelector("#history-list").innerHTML = historyRows(
@@ -495,9 +648,28 @@ document.addEventListener("click", (e) => {
     record = state.workouts.find((x) => x.id === b.dataset.id),
     exercise = w?.exercises?.find((x) => x.id === b.dataset.id);
   if (action === "close") close();
-  else if (action === "start") start(b.dataset.type);
+  else if (action === "toggle-exercise" && exercise) {
+    const collapsed = !collapsedExercises.has(exercise.id);
+    if (collapsed) collapsedExercises.add(exercise.id);
+    else collapsedExercises.delete(exercise.id);
+    b.setAttribute("aria-expanded", String(!collapsed));
+    document.getElementById(b.getAttribute("aria-controls")).hidden = collapsed;
+  } else if (action === "start") start(b.dataset.type);
   else if (action === "manage-categories") manageCategories();
-  else if (action === "category-picker-back") {
+  else if (action === "manage-exercises") manageExercises();
+  else if (action === "pause") {
+    pauseWorkout(state);
+    restUntil = 0;
+    save();
+    render();
+    toast("Workout paused. Resume it from the Workout tab.");
+  } else if (action === "resume") {
+    if (resumeWorkout(state, b.dataset.id)) {
+      restUntil = 0;
+      save();
+      goWorkout();
+    }
+  } else if (action === "category-picker-back") {
     if (state.active?.type === "gym") chooseExercise();
     else close();
   } else if (action === "add-exercise") chooseExercise();
@@ -561,7 +733,7 @@ document.addEventListener("click", (e) => {
     !w.manual &&
     w.date === today()
   ) {
-    restUntil = Date.now() + 90000;
+    restUntil = Date.now() + (state.restSeconds ?? DEFAULT_REST_SECONDS) * 1000;
     tick();
     document.querySelector("#rest-area")?.scrollIntoView({ block: "nearest" });
   } else if (action === "skip-rest") {
@@ -585,24 +757,16 @@ document.addEventListener("click", (e) => {
       },
     );
   else if ((action === "edit" || action === "repeat") && record) {
-    if (w && (action !== "edit" || !w.editing)) {
-      toast("Finish or discard your current workout first.");
-      goWorkout();
-      return;
-    }
     if (action === "edit") {
       openWorkoutEdit(state, record);
       restUntil = 0;
     } else {
+      pauseWorkout(state);
       state.active = repeatWorkout(record);
     }
     save();
     goWorkout();
   } else if (action === "log") {
-    if (w) {
-      toast("Finish or discard your current workout first.");
-      return;
-    }
     show(
       htmlTemplate("app-view-5", [
         field("Date", "past-date", today(), "date", `max="${today()}"`),

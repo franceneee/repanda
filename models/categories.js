@@ -1,12 +1,92 @@
 import { EXERCISE_CATEGORIES, exerciseGroup } from "./exercise-catalog.js";
+import {
+  canonicalExerciseName,
+  combineExerciseAliases,
+} from "./exercise-names.js";
+
+const keyFor = (name) => canonicalExerciseName(name).toLowerCase();
+const allDrafts = (state) =>
+  [
+    ...state.workouts,
+    ...(state.editDrafts || []),
+    ...(state.pausedWorkouts || []),
+    state.active,
+  ].filter(Boolean);
+
+export function exerciseLibrary(state) {
+  const entries = new Map();
+  const hidden = new Set(state.deletedExercises || []);
+  const add = (name, group) => {
+    const key = keyFor(name);
+    if (!hidden.has(key))
+      entries.set(key, {
+        name: entries.get(key)?.name || canonicalExerciseName(name),
+        group: categoryFor(state, name, group),
+      });
+  };
+  EXERCISE_CATEGORIES.forEach((c) =>
+    c.exercises.forEach((name) => add(name, c.id)),
+  );
+  allDrafts(state).forEach((w) =>
+    (w.exercises || []).forEach((e) => add(e.name, e.group)),
+  );
+  (state.customExercises || []).forEach((e) => add(e.name, e.group));
+  return [...entries.values()].sort((a, b) => a.name.localeCompare(b.name));
+}
+
+export function saveExercise(state, name, group, oldName) {
+  name = name.trim().replace(/\s+/g, " ");
+  if (!name || name.length > 100)
+    throw new Error("Use an exercise name between 1 and 100 characters.");
+  if (!state.categories.some((c) => c.id === group))
+    throw new Error("Choose a category.");
+  const key = keyFor(name),
+    oldKey = oldName ? keyFor(oldName) : key;
+  if (
+    exerciseLibrary(state).some(
+      (e) => keyFor(e.name) === key && (!oldName || key !== oldKey),
+    )
+  )
+    throw new Error("That exercise already exists.");
+  name = canonicalExerciseName(name);
+  state.deletedExercises = (state.deletedExercises || []).filter(
+    (k) => k !== key,
+  );
+  if (oldName && oldKey !== key) state.deletedExercises.push(oldKey);
+  state.customExercises = (state.customExercises || []).filter(
+    (e) => ![key, oldKey].includes(keyFor(e.name)),
+  );
+  state.customExercises.push({ name, group });
+  delete state.exerciseGroups[oldKey];
+  state.exerciseGroups[key] = group;
+  for (const w of allDrafts(state))
+    for (const e of w.exercises || []) {
+      if (keyFor(e.name) === oldKey) {
+        e.name = name;
+        e.group = group;
+      }
+    }
+}
+
+export function deleteExercise(state, name) {
+  const key = keyFor(name);
+  state.deletedExercises = [
+    ...new Set([...(state.deletedExercises || []), key]),
+  ];
+  state.customExercises = (state.customExercises || []).filter(
+    (e) => keyFor(e.name) !== key,
+  );
+  // Historical sets remain intact; deletion removes the exercise from the picker.
+}
 
 export function initialiseCategories(state) {
+  combineExerciseAliases(state);
   state.categories ??= EXERCISE_CATEGORIES.map(({ id, label }) => ({
     id,
     label,
   }));
   state.exerciseGroups ??= {};
-  for (const workout of [...state.workouts, state.active].filter(Boolean)) {
+  for (const workout of allDrafts(state)) {
     for (const exercise of workout.exercises || []) {
       if (
         exercise.group &&
@@ -53,7 +133,7 @@ export function deleteCategory(state, categoryId, replacementId) {
   )
     throw new Error("Choose another category to move the exercises into.");
   const names = new Set(EXERCISE_CATEGORIES.flatMap((c) => c.exercises));
-  for (const workout of [...state.workouts, state.active].filter(Boolean)) {
+  for (const workout of allDrafts(state)) {
     for (const exercise of workout.exercises || []) {
       names.add(exercise.name);
       if (categoryFor(state, exercise.name, exercise.group) === categoryId)
@@ -68,11 +148,30 @@ export function deleteCategory(state, categoryId, replacementId) {
     if (state.exerciseGroups[key] === categoryId)
       state.exerciseGroups[key] = replacementId;
   }
+  for (const exercise of state.customExercises || []) {
+    if (exercise.group === categoryId) exercise.group = replacementId;
+  }
   state.categories = state.categories.filter((c) => c.id !== categoryId);
 }
 
 export function validCategoryData(data) {
   return (
+    (data.customExercises === undefined ||
+      (Array.isArray(data.customExercises) &&
+        data.customExercises.every(
+          (e) =>
+            e &&
+            typeof e.name === "string" &&
+            e.name.trim() &&
+            e.name.length <= 100 &&
+            typeof e.group === "string" &&
+            e.group,
+        ))) &&
+    (data.deletedExercises === undefined ||
+      (Array.isArray(data.deletedExercises) &&
+        data.deletedExercises.every(
+          (name) => typeof name === "string" && name,
+        ))) &&
     (data.categories === undefined ||
       (Array.isArray(data.categories) &&
         data.categories.length > 0 &&

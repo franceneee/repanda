@@ -55,7 +55,9 @@ test("switching workout edits opens the selected date and restores earlier unsav
   openWorkoutEdit(restored, first);
   assert.equal(restored.active.exercises[0].sets[0].kg, 99);
   state.active = newWorkout();
-  assert.equal(openWorkoutEdit(state, first), false);
+  const liveId = state.active.id;
+  assert.equal(openWorkoutEdit(state, first), true);
+  assert.equal(state.pausedWorkouts[0].id, liveId);
 });
 
 test("set entry needs no checkbox and recognises entered weight and reps", () => {

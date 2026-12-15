@@ -133,11 +133,51 @@ p {
   justify-content: space-between;
   align-items: start;
 }
+.exercise-top h2 {
+  flex: 1;
+  margin: 0;
+  min-width: 0;
+}
+.exercise-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.exercise-toggle svg {
+  flex: 0 0 20px;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: var(--green);
+  stroke-width: 2;
+}
+.exercise-toggle[aria-expanded="false"] svg {
+  transform: rotate(-90deg);
+}
+.exercise-toggle small {
+  display: block;
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 400;
+}
 .exercise .sub {
   margin: 4px 0 18px;
 }
 .icon-btn {
+  display: inline-grid;
+  place-items: center;
   border: 0;
+  border-radius: 10px;
   background: transparent;
   color: var(--muted);
   min-width: 44px;
@@ -256,18 +296,16 @@ p {
   display: flex;
   justify-content: space-between;
 }
-.set-rest-button {
-  display: block;
+.set-table .set-rest-button {
+  display: grid;
+  min-width: 36px;
   min-height: 36px;
   margin: 6px auto 0;
-  padding: 5px 8px;
+  padding: 0;
   border: 1px solid var(--green);
   border-radius: 6px;
   background: var(--pale);
   color: var(--green);
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
 }
 .exercise-tabs {
   display: flex;
@@ -306,7 +344,7 @@ p {
   display: block;
   width: 100%;
   border: 1.5px solid var(--green);
-  border-radius: 9px;
+  border-radius: 12px;
   min-height: 49px;
   padding: 13px 16px;
   font-weight: 650;
@@ -643,6 +681,80 @@ dialog {
   max-height: 85dvh;
   box-shadow: 0 12px 80px #142b1930;
 }
+.paused-workouts {
+  margin-bottom: 24px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #f1f6ef;
+}
+.paused-workout {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.paused-workout + .paused-workout {
+  margin-top: 16px;
+}
+.paused-workout p {
+  margin: 4px 0;
+}
+.library-editor,
+.library-create {
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+}
+.library-add {
+  margin-top: 16px;
+}
+.library-editor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px 12px;
+  align-items: end;
+}
+.library-editor > .field:first-child {
+  grid-column: 1 / -1;
+}
+.library-editor > .field {
+  margin: 0;
+}
+.library-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: nowrap;
+  gap: 6px;
+}
+.library-actions .icon-btn,
+.finish-area .icon-btn {
+  border: 1px solid var(--line);
+  background: white;
+}
+.library-save {
+  color: var(--green);
+}
+.workout-edit-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+.library-remove {
+  color: #a43a32;
+}
+.library-editor[hidden] {
+  display: none;
+}
+.machine-config {
+  margin-top: 16px;
+}
+.machine-config small {
+  margin-top: 6px;
+  color: var(--muted);
+}
+
 dialog::backdrop {
   background: #13221766;
 }
@@ -696,12 +808,6 @@ dialog h2 {
   align-items: center;
   gap: 12px;
 }
-.timer-note {
-  font-size: 12px;
-  color: var(--muted);
-  margin-top: -20px;
-  margin-bottom: 25px;
-}
 .file-label {
   cursor: pointer;
 }
@@ -710,6 +816,10 @@ dialog h2 {
 }
 .finish-area {
   margin-top: 25px;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
 }
 .rest {
   display: flex;
@@ -780,7 +890,6 @@ dialog h2 {
 }
 
 /* Shared visual polish */
-.brand-note,
 .eyebrow {
   color: var(--green);
   font-size: 10px;
@@ -819,11 +928,6 @@ dialog h2 {
 .start-choice:first-child .choice-icon {
   background: #fff9;
 }
-.icon-btn {
-  display: inline-grid;
-  place-items: center;
-  border-radius: 10px;
-}
 .icon-btn:hover {
   background: var(--pale);
 }
@@ -834,9 +938,6 @@ dialog h2 {
   stroke: currentColor;
   stroke-width: 1.8;
   stroke-linecap: round;
-}
-.btn {
-  border-radius: 12px;
 }
 .btn:hover {
   filter: brightness(0.97);
@@ -912,9 +1013,6 @@ dialog::backdrop {
   padding: 14px 10px;
 }
 @media (max-width: 420px) {
-  .brand-note {
-    display: none;
-  }
   .exercise {
     padding: 14px 10px;
   }
@@ -931,4 +1029,17 @@ dialog::backdrop {
   .history-top {
     gap: 8px;
   }
+}
+.exercise:has(.exercise-toggle[aria-expanded="false"]) {
+  padding: 6px 12px;
+  margin: 10px 0;
+}
+.exercise-toggle[aria-expanded="false"] {
+  font-size: 1rem;
+  line-height: 1.3;
+}
+.exercise-toggle[aria-expanded="false"] small {
+  display: inline;
+  margin: 0 0 0 10px;
+  white-space: nowrap;
 }

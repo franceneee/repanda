@@ -48,14 +48,17 @@ export function workoutDetail(w) {
           .map((e) =>
             htmlTemplate("ui-history-workoutDetail-4", [
               esc(e.name),
-              (e.warmup?.kg !== undefined &&
-              e.warmup.kg !== "" &&
-              e.warmup.reps !== ""
-                ? htmlTemplate("exercise-warmup-detail", [
-                    esc(e.warmup.kg),
-                    esc(e.warmup.reps),
-                  ])
+              (e.machineConfig
+                ? htmlTemplate("machine-config-detail", [esc(e.machineConfig)])
                 : "") +
+                (e.warmup?.kg !== undefined &&
+                e.warmup.kg !== "" &&
+                e.warmup.reps !== ""
+                  ? htmlTemplate("exercise-warmup-detail", [
+                      esc(e.warmup.kg),
+                      esc(e.warmup.reps),
+                    ])
+                  : "") +
                 e.sets
                   .filter((s) => s.done)
                   .map((s, i) =>
