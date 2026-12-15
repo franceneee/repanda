@@ -536,8 +536,20 @@
     <script type="text/html" id="app-confirmAction-1">
       <h2>{{0}}</h2>
       <p>{{1}}</p>
-      <button class="btn" id="confirm-action">{{2}}</button
-      ><button class="btn soft" data-action="close">Cancel</button>
+      <div class="confirm-actions">
+        <button class="btn {{4}}" id="confirm-action">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="{{3}}" />
+          </svg>
+          <span>{{2}}</span>
+        </button>
+        <button class="btn soft" data-action="close">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="m6 6 12 12M18 6 6 18" />
+          </svg>
+          <span>Cancel</span>
+        </button>
+      </div>
     </script>
     <script type="text/html" id="app-chooseExercise-2">
       <div class="dialog-head">
@@ -606,7 +618,7 @@
     </script>
     <script type="text/html" id="duration-fields">
       <fieldset class="duration-fields">
-        <legend>Duration (HH:mm:ss)</legend>
+        <legend>Duration</legend>
         <div class="duration-inputs">
           <label
             >Hours<input

@@ -136,7 +136,17 @@ function close() {
   dialog.close();
 }
 function confirmAction(title, body, label, action) {
-  show(htmlTemplate("app-confirmAction-1", [title, body, label]));
+  show(
+    htmlTemplate("app-confirmAction-1", [
+      title,
+      body,
+      label,
+      title.startsWith("Import")
+        ? "m5 12 4 4L19 6"
+        : "M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7",
+      title.startsWith("Import") ? "" : "danger",
+    ]),
+  );
   dialog.querySelector("#confirm-action").onclick = () => {
     close();
     action();
