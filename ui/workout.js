@@ -145,7 +145,6 @@ function exerciseView(e, w, history, state, collapsed) {
       : "",
     collapsed.has(e.id) ? "false" : "true",
     collapsed.has(e.id) ? "hidden" : "",
-    `${e.sets.length} ${e.sets.length === 1 ? "set" : "sets"}`,
   ]);
 }
 function cardioView(w) {

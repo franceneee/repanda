@@ -129,7 +129,10 @@ function render() {
   tick();
 }
 function show(html) {
+  const previousTitle = dialog.querySelector("h2")?.textContent;
   dialog.innerHTML = html;
+  if (previousTitle !== dialog.querySelector("h2")?.textContent)
+    dialog.scrollTop = 0;
   if (!dialog.open) dialog.showModal();
 }
 function close() {

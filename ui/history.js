@@ -25,7 +25,7 @@ export function historyRows(workouts) {
             esc(w.title),
             dateLabel(w.date),
             w.type === "gym"
-              ? `${w.exercises.length} exercises · ${completedSets(w)} completed sets`
+              ? `${w.exercises.length} ${w.exercises.length === 1 ? "exercise" : "exercises"} · ${completedSets(w)} completed ${completedSets(w) === 1 ? "set" : "sets"}`
               : `${esc(w.activity)} · ${w.distance} km · ${durationLabel(w.duration)} · ${pace(w.distance, w.duration)} min/km`,
             esc(w.id),
             esc(w.id),

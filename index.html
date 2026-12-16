@@ -67,10 +67,23 @@
       </div>
     </script>
     <script type="text/html" id="ui-backup-backupView-1">
-      <h1>Keep your journal</h1>
-      <button class="btn outline" data-action="manage-exercises">
-        Manage exercises
-      </button>
+      <div class="topline backup-heading">
+        <h1>Keep your journal</h1>
+        <button
+          data-action="manage-exercises"
+          type="button"
+          class="icon-btn action-control"
+          aria-label="Manage exercises"
+          title="Manage exercises"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path
+              d="m9.5 3-.5 2-2 1-2-.5-2 3.5L4.5 11v2L3 15l2 3.5 2-.5 2 1 .5 2h5l.5-2 2-1 2 .5 2-3.5-1.5-2v-2L21 9l-2-3.5-2 .5-2-1-.5-2Z"
+            />
+            <circle cx="12" cy="12" r="3" />
+          </svg>
+        </button>
+      </div>
       <p>Your workouts live in this browser on this device.</p>
       <section class="backup-block">
         <h2>Make a backup</h2>
@@ -78,7 +91,17 @@
           Download a JSON file containing your workouts and any unfinished
           session.
         </p>
-        <button class="btn" data-action="export">Download backup</button>
+        <button
+          data-action="export"
+          type="button"
+          class="icon-btn action-control"
+          aria-label="Download backup"
+          title="Download backup"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5" />
+          </svg>
+        </button>
       </section>
       <section class="backup-block">
         <h2>Restore a backup</h2>
@@ -86,12 +109,17 @@
           Add workouts from a Repanda backup. Existing workouts with the same ID
           are kept. Your current unfinished session takes priority.
         </p>
-        <label class="btn outline file-label"
-          >Choose backup file<input
+        <label
+          class="icon-btn action-control file-label"
+          title="Choose backup file"
+          ><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M12 16V4m-5 5 5-5 5 5M4 16v5h16v-5" /></svg
+          ><span class="sr-only">Choose backup file</span
+          ><input
             id="import-file"
             type="file"
             accept=".json,application/json"
-            hidden
+            class="sr-only"
         /></label>
       </section>
       <section class="backup-block">
@@ -237,9 +265,22 @@
       <p>{{0}}</p>
     </script>
     <script type="text/html" id="ui-history-workoutDetail-8">
-      <h2>{{0}}</h2>
+      <div class="dialog-head">
+        <h2>{{0}}</h2>
+        <button
+          data-action="close"
+          type="button"
+          class="icon-btn"
+          aria-label="Close"
+          title="Close"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="m6 6 12 12M18 6 6 18" />
+          </svg>
+        </button>
+      </div>
       <p>{{1}}</p>
-      {{2}}{{3}}{{4}}<button class="btn soft" data-action="close">Close</button>
+      {{2}}{{3}}{{4}}
     </script>
     <script type="text/html" id="workout-start-screen">
       <section class="welcome">
@@ -264,9 +305,7 @@
         ><button class="start-choice" data-action="log">
           <span
             ><strong>Log a workout</strong
-            ><small
-              >Gym, run, walk or row · today or an earlier date</small
-            ></span
+            ><small>Gym, run, walk or row </small></span
           ><svg
             class="choice-icon"
             viewBox="0 0 24 24"
@@ -294,8 +333,8 @@
     <script type="text/html" id="add-exercise-button">
       <button
         type="button"
-        class="icon-btn library-save"
         data-action="add-exercise"
+        class="icon-btn action-control"
         aria-label="Add exercise"
         title="Add exercise"
       >
@@ -310,7 +349,11 @@
       <div class="timer-row">{{3}}<span class="badge">{{4}}</span></div>
       {{5}}
       <details {{6}}>
-        <summary class="text-btn">Workout details</summary>
+        <summary class="disclosure-summary">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="m6 9 6 6 6-6" /></svg
+          ><span>Workout details</span>
+        </summary>
         {{7}}{{8}}<label class="field"
           >Notes<textarea name="notes" placeholder="How did it feel?">
 {{9}}</textarea
@@ -473,16 +516,20 @@
               <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                 <path d="m6 9 6 6 6-6" />
               </svg>
-              <span>{{1}}<small>{{11}}</small></span>
+              <span>{{1}}</span>
             </button>
           </h2>
           <button
-            class="icon-btn"
             data-action="remove-exercise"
             data-id="{{2}}"
+            type="button"
+            class="icon-btn action-control action-danger"
             aria-label="Remove {{3}}"
+            title="Remove {{3}}"
           >
-            ×
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7" />
+            </svg>
           </button>
         </div>
         <div id="exercise-panel-{{0}}" {{10}}>
@@ -503,14 +550,28 @@
             </tbody>
           </table>
           <div class="set-actions">
-            <button class="text-btn" data-action="add-set" data-id="{{6}}">
-              + Add set</button
+            <button
+              data-action="add-set"
+              data-id="{{6}}"
+              type="button"
+              class="icon-btn action-control"
+              aria-label="Add set"
+              title="Add set"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M12 5v14M5 12h14" />
+              </svg></button
             ><button
-              class="text-btn quiet"
               data-action="remove-set"
               data-id="{{7}}"
+              type="button"
+              class="icon-btn action-control action-danger"
+              aria-label="Remove last set"
+              title="Remove last set"
             >
-              Remove last set
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M5 12h14" />
+              </svg>
             </button>
           </div>
         </div>
@@ -537,25 +598,43 @@
       <h2>{{0}}</h2>
       <p>{{1}}</p>
       <div class="confirm-actions">
-        <button class="btn {{4}}" id="confirm-action">
+        <button
+          id="confirm-action"
+          type="button"
+          class="icon-btn action-control {{4}}"
+          aria-label="{{2}}"
+          title="{{2}}"
+        >
           <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path d="{{3}}" />
           </svg>
-          <span>{{2}}</span>
         </button>
-        <button class="btn soft" data-action="close">
+        <button
+          data-action="close"
+          type="button"
+          class="icon-btn"
+          aria-label="Cancel"
+          title="Cancel"
+        >
           <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path d="m6 6 12 12M18 6 6 18" />
           </svg>
-          <span>Cancel</span>
         </button>
       </div>
     </script>
     <script type="text/html" id="app-chooseExercise-2">
       <div class="dialog-head">
         <h2>Add exercise</h2>
-        <button class="icon-btn" data-action="close" aria-label="Close">
-          ×
+        <button
+          data-action="close"
+          type="button"
+          class="icon-btn"
+          aria-label="Close"
+          title="Close"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="m6 6 12 12M18 6 6 18" />
+          </svg>
         </button>
       </div>
       <label class="field"
@@ -564,8 +643,16 @@
           placeholder="e.g. Seated leg press"
           autocomplete="off"
       /></label>
-      <button class="btn outline" data-action="manage-exercises">
-        Manage exercises
+      <button
+        data-action="manage-exercises"
+        type="button"
+        class="icon-btn action-control"
+        aria-label="Manage exercises"
+        title="Manage exercises"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />
+        </svg>
       </button>
       <div class="exercise-tabs" role="tablist" aria-label="Exercise group">
         {{0}}
@@ -582,8 +669,16 @@
           {{1}}
         </select></label
       >
-      <button class="btn outline" id="custom-exercise">
-        Add custom exercise
+      <button
+        id="custom-exercise"
+        type="button"
+        class="icon-btn action-control"
+        aria-label="Add custom exercise"
+        title="Add custom exercise"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M12 5v14M5 12h14" />
+        </svg>
       </button>
       <p class="note">
         Use the same name next time to see your previous sets. For dumbbells,
@@ -596,18 +691,40 @@
     <script type="text/html" id="app-tick-4">
       <div class="rest">
         <span>Rest · {{0}}:{{1}}</span
-        ><button class="text-btn" data-action="skip-rest">Skip</button>
+        ><button
+          data-action="skip-rest"
+          type="button"
+          class="icon-btn action-control"
+          aria-label="Skip rest"
+          title="Skip rest"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="m5 5 10 7-10 7ZM19 5v14" />
+          </svg>
+        </button>
       </div>
     </script>
     <script type="text/html" id="app-view-5">
-      <h2>Log a workout</h2>
+      <div class="dialog-head">
+        <h2>Log a workout</h2>
+        <button
+          type="button"
+          class="icon-btn"
+          data-action="close"
+          aria-label="Close"
+          title="Close"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="m6 6 12 12M18 6 6 18" />
+          </svg>
+        </button>
+      </div>
       <p>
         Add a completed gym session, run, walk or rowing session. Choose today
         or an earlier date.
       </p>
       {{0}}<button class="btn" id="past-gym">Gym workout</button
-      ><button class="btn outline" id="past-cardio">Run / walk / row</button
-      ><button class="btn soft" data-action="close">Cancel</button>
+      ><button class="btn outline" id="past-cardio">Run / walk / row</button>
     </script>
     <script type="text/html" id="app-view-6">
       <h1>Storage is unavailable</h1>
@@ -676,7 +793,13 @@
     <script type="text/html" id="category-manager">
       <div class="dialog-head">
         <h2>Exercise categories</h2>
-        <button class="icon-btn" data-action="close" aria-label="Close">
+        <button
+          data-action="close"
+          type="button"
+          class="icon-btn"
+          aria-label="Close"
+          title="Close"
+        >
           <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path d="m6 6 12 12M18 6 6 18" />
           </svg>
@@ -686,8 +809,16 @@
         Rename categories or add a new muscle group. Removing a category moves
         its exercises to your chosen replacement; workouts are kept.
       </p>
-      <button class="btn outline" id="manage-exercises">
-        Edit exercises and their categories
+      <button
+        id="manage-exercises"
+        type="button"
+        class="icon-btn action-control"
+        aria-label="Edit exercises and their categories"
+        title="Edit exercises and their categories"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />
+        </svg>
       </button>
       <div class="category-list">{{0}}</div>
       <form id="new-category-form">
@@ -697,10 +828,27 @@
             maxlength="60"
             required
             placeholder="e.g. Back" /></label
-        ><button class="btn" type="submit">Add category</button>
+        ><button
+          type="submit"
+          class="icon-btn action-control"
+          aria-label="Add category"
+          title="Add category"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+        </button>
       </form>
-      <button class="btn outline" data-action="category-picker-back">
-        Done
+      <button
+        data-action="category-picker-back"
+        type="button"
+        class="icon-btn action-control"
+        aria-label="Done"
+        title="Done"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="m5 12 4 4L19 6" />
+        </svg>
       </button>
     </script>
     <script type="text/html" id="category-manager-row">
@@ -708,16 +856,35 @@
         <label class="field"
           >Category name<input value="{{1}}" maxlength="60"
         /></label>
-        <button class="btn outline" type="button" data-rename-category>
-          Save name
+        <button
+          type="button"
+          data-rename-category
+          class="icon-btn action-control"
+          aria-label="Save category name"
+          title="Save category name"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path
+              d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h12l4 4v12a2 2 0 0 1-2 2ZM7 3v6h10V3M7 21v-8h10v8"
+            />
+          </svg>
         </button>
         <label class="field"
-          >Move exercises to when deleting<select {{3}}>
+          >Move exercises to<select {{3}}>
             {{2}}
           </select></label
         >
-        <button class="btn danger" type="button" data-delete-category {{3}}>
-          Move exercises &amp; delete category
+        <button
+          type="button"
+          data-delete-category
+          {{3}}
+          class="icon-btn action-control action-danger"
+          aria-label="Move exercises and delete category"
+          title="Move exercises and delete category"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7" />
+          </svg>
         </button>
       </section>
     </script>
@@ -733,8 +900,17 @@
           <strong>{{0}}</strong>
           <p>{{1}} · Paused</p>
         </div>
-        <button class="btn outline" data-action="resume" data-id="{{2}}">
-          Resume
+        <button
+          data-action="resume"
+          data-id="{{2}}"
+          type="button"
+          class="icon-btn action-control"
+          aria-label="Resume workout"
+          title="Resume workout"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="m8 5 11 7-11 7Z" />
+          </svg>
         </button>
       </article>
     </script>
@@ -770,7 +946,13 @@
     <script type="text/html" id="exercise-manager">
       <div class="dialog-head">
         <h2>Your exercises</h2>
-        <button class="icon-btn" data-action="close" aria-label="Close">
+        <button
+          data-action="close"
+          type="button"
+          class="icon-btn"
+          aria-label="Close"
+          title="Close"
+        >
           <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path d="m6 6 12 12M18 6 6 18" />
           </svg>
@@ -789,7 +971,11 @@
         {{2}}
       </div>
       <details class="library-add">
-        <summary class="text-btn">Add an exercise</summary>
+        <summary class="disclosure-summary">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="m6 9 6 6 6-6" /></svg
+          ><span>Add an exercise</span>
+        </summary>
         <form id="new-exercise-form" class="library-create">
           <label class="field"
             >New exercise<input id="library-new-name" maxlength="100" required
@@ -799,7 +985,16 @@
               {{1}}
             </select></label
           >
-          <button class="btn" type="submit">Add exercise</button>
+          <button
+            type="submit"
+            class="icon-btn action-control"
+            aria-label="Add exercise"
+            title="Add exercise"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+          </button>
         </form>
       </details>
       <div
@@ -813,8 +1008,16 @@
           No exercises in this category yet.
         </p>
       </div>
-      <button class="btn outline" data-action="manage-categories">
-        Manage muscle groups
+      <button
+        data-action="manage-categories"
+        type="button"
+        class="icon-btn action-control"
+        aria-label="Manage muscle groups"
+        title="Manage muscle groups"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M3 7V5h6l2 2h10v13H3ZM3 11h18" />
+        </svg>
       </button>
     </script>
     <script type="text/html" id="exercise-manager-row">
