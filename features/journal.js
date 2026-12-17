@@ -104,6 +104,7 @@ export function mergeBackup(current, incoming) {
   return {
     state: {
       ...current,
+      restSeconds: current.restSeconds ?? incoming.restSeconds,
       pausedWorkouts: [
         ...(current.pausedWorkouts || []),
         ...(incoming.pausedWorkouts || []).filter(

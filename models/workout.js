@@ -200,6 +200,7 @@ export function validateBackup(data) {
     data.app !== "repanda" ||
     data.version !== 1 ||
     !validCategoryData(data) ||
+    (data.restSeconds !== undefined && !validRestSeconds(data.restSeconds)) ||
     (data.pausedWorkouts !== undefined &&
       (!Array.isArray(data.pausedWorkouts) ||
         !data.pausedWorkouts.every(
