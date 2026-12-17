@@ -129,6 +129,8 @@ export function validateWorkout(workout, options = {}) {
     return false;
   if (workout.manual !== undefined && typeof workout.manual !== "boolean")
     return false;
+  if (workout.resumed !== undefined && typeof workout.resumed !== "boolean")
+    return false;
   if (workout.warmup !== undefined && !text(workout.warmup)) return false;
   if (workout.type === "gym") {
     if (!Array.isArray(workout.exercises)) return false;

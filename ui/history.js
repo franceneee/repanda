@@ -1,6 +1,7 @@
 import { htmlTemplate } from "./templates.js";
 import { completedSets, pace, durationLabel } from "../models/workout.js";
 import { esc, dateLabel, empty } from "./helpers.js";
+import { canResumeSavedWorkout } from "../features/journal.js";
 export function historyView(workouts, filter = "all") {
   if (!["all", "gym", "cardio"].includes(filter)) filter = "all";
   return htmlTemplate("ui-history-historyView-1", [
@@ -31,6 +32,9 @@ export function historyRows(workouts) {
             esc(w.id),
             esc(w.id),
             esc(w.id),
+            canResumeSavedWorkout(w)
+              ? htmlTemplate("history-resume-button", [esc(w.id)])
+              : "",
           ]),
         )
         .join("")

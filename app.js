@@ -21,6 +21,7 @@ import {
   mergeBackup,
   pauseWorkout,
   resumeWorkout,
+  resumeSavedWorkout,
 } from "./features/journal.js";
 import { readState, writeState } from "./db/db.js";
 import {
@@ -682,6 +683,18 @@ document.addEventListener("click", (e) => {
       save();
       goWorkout();
     }
+  } else if (action === "resume-saved" && record) {
+    if (resumeSavedWorkout(state, record)) {
+      restUntil = 0;
+      save();
+      goWorkout();
+      toast("Workout resumed. Your existing sets are kept.");
+    } else {
+      toast(
+        "You can resume today's workout within 5 minutes of saving. Use Edit for older sessions.",
+      );
+      render();
+    }
   } else if (action === "category-picker-back") {
     if (state.active?.type === "gym") chooseExercise();
     else close();
@@ -724,8 +737,10 @@ document.addEventListener("click", (e) => {
   else if (action === "finish") finish();
   else if (action === "discard")
     confirmAction(
-      w?.editing ? "Cancel your changes?" : "Discard this workout?",
-      w?.editing
+      w?.editing || w?.resumed
+        ? "Cancel your changes?"
+        : "Discard this workout?",
+      w?.editing || w?.resumed
         ? "Your saved workout will stay as it was."
         : "This unfinished workout will be removed.",
       "Discard changes",
@@ -744,7 +759,7 @@ document.addEventListener("click", (e) => {
     w?.type === "gym" &&
     !w.editing &&
     !w.manual &&
-    w.date === today()
+    (w.date === today() || w.resumed)
   ) {
     restUntil = Date.now() + (state.restSeconds ?? DEFAULT_REST_SECONDS) * 1000;
     tick();
@@ -760,10 +775,16 @@ document.addEventListener("click", (e) => {
       "Delete workout",
       () => {
         state.workouts = state.workouts.filter((x) => x.id !== record.id);
+        state.pausedWorkouts = (state.pausedWorkouts || []).filter(
+          (draft) => draft.id !== record.id,
+        );
         state.editDrafts = (state.editDrafts || []).filter(
           (draft) => draft.id !== record.id,
         );
-        if (state.active?.editing && state.active.id === record.id)
+        if (
+          (state.active?.editing || state.active?.resumed) &&
+          state.active.id === record.id
+        )
           state.active = null;
         save();
         render();

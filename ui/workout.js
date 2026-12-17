@@ -32,10 +32,10 @@ export function workoutView(
       ])
     : "";
   if (!w) return resume + htmlTemplate("workout-start-screen");
-  const past = w.manual || w.date < today();
+  const past = !w.resumed && (w.manual || w.date < today());
   const cardio = w.type === "cardio";
   const gym = w.type === "gym";
-  const timed = !past && !cardio;
+  const timed = (!past || w.resumed) && !cardio;
   const showRestControls = !editing && timed;
   const saveLabel = editing
     ? "Save changes"
@@ -72,7 +72,7 @@ export function workoutView(
       !editing ? htmlTemplate("pause-workout-button") : "",
       htmlTemplate("workout-edit-actions", [
         saveLabel,
-        editing ? "Discard changes" : "Discard workout",
+        editing || w.resumed ? "Discard changes" : "Discard workout",
       ]),
       showRestControls
         ? field(
@@ -125,7 +125,7 @@ function exerciseView(e, w, history, state, collapsed) {
             esc(sets[i]?.reps ?? "—"),
             esc(e.name),
             i + 1,
-            !w.editing && !w.manual && w.date === today()
+            !w.editing && !w.manual && (w.date === today() || w.resumed)
               ? htmlTemplate("set-rest-button", [esc(e.name), i + 1])
               : "",
           ]),

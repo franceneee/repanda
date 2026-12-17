@@ -29,6 +29,44 @@ export function resumeWorkout(state, workoutId, now = Date.now()) {
   return true;
 }
 
+export function canResumeSavedWorkout(record, now = Date.now()) {
+  const date = new Date(now);
+  const localDay = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+  const age = now - Number(record.finishedAt);
+  return (
+    record.type === "gym" &&
+    record.date === localDay &&
+    record.finishedAt !== undefined &&
+    Number.isFinite(age) &&
+    age >= 0 &&
+    age <= 5 * 60 * 1000
+  );
+}
+
+export function resumeSavedWorkout(state, record, now = Date.now()) {
+  if (record.type !== "gym") return false;
+  if (state.active?.id === record.id && !state.active.editing) return true;
+  if ((state.pausedWorkouts || []).some((w) => w.id === record.id))
+    return resumeWorkout(state, record.id, now);
+  if (!canResumeSavedWorkout(record, now)) return false;
+  const source =
+    state.active?.id === record.id
+      ? state.active
+      : (state.editDrafts || []).find((w) => w.id === record.id) || record;
+  pauseWorkout(state, now);
+  state.active = {
+    ...structuredClone(source),
+    editing: false,
+    manual: false,
+    resumed: true,
+    startedAt: now - (Number(record.elapsedSeconds) || 0) * 1000,
+  };
+  delete state.active.finishedAt;
+  delete state.active.pausedAt;
+  state.editDrafts = (state.editDrafts || []).filter((w) => w.id !== record.id);
+  return true;
+}
+
 export function openWorkoutEdit(state, record) {
   if (state.active && !state.active.editing) pauseWorkout(state);
   if (state.active?.id === record.id) return true;
@@ -51,6 +89,7 @@ export function finishWorkout(draft, now = Date.now()) {
   const workout = structuredClone(draft);
   delete workout.editing;
   delete workout.pausedAt;
+  delete workout.resumed;
   if (workout.type === "gym") {
     workout.exercises = workout.exercises
       .map((exercise) => ({
@@ -65,7 +104,7 @@ export function finishWorkout(draft, now = Date.now()) {
       ? undefined
       : draft.editing
         ? draft.elapsedSeconds
-        : draft.manual || draft.date < today()
+        : !draft.resumed && (draft.manual || draft.date < today())
           ? undefined
           : Math.max(0, Math.floor((now - draft.startedAt) / 1000));
   if (workout.elapsedSeconds === undefined) delete workout.elapsedSeconds;

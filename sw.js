@@ -1,4 +1,4 @@
-const CACHE = "repanda-v3";
+const CACHE = "repanda-v4";
 const ASSETS = [
   "./",
   "./index.html",
